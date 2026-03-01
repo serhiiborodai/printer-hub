@@ -1,0 +1,11 @@
+.env
+printer-hub.json
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.log
+*.pdf
+/tmp/
+/prints/

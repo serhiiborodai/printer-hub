@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrinterHub Setup</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>PrinterHub</h1>
+    <p class="subtitle">Configure your device. Connect to your WiFi and set up bots.</p>
+
+    <section>
+      <h2>WiFi</h2>
+      <label>Network (SSID)</label>
+      <input type="text" id="wifi_ssid" placeholder="Your network name" value="{{ config.get('wifi', {}).get('ssid', '') }}">
+      <button type="button" id="scan_wifi">Scan</button>
+      <datalist id="wifi_list"></datalist>
+      <label>Password</label>
+      <input type="password" id="wifi_password" placeholder="Network password" value="{{ config.get('wifi', {}).get('password', '') }}">
+    </section>
+
+    <section>
+      <h2>Telegram Bot</h2>
+      <label>Bot Token</label>
+      <input type="text" id="tg_token" placeholder="From @BotFather" value="{{ config.get('telegram', {}).get('token', '') }}">
+      <label>Allowed User IDs (comma-separated)</label>
+      <input type="text" id="tg_ids" placeholder="123456789, 987654321" value="{{ (config.get('telegram', {}).get('allowed_ids', []) | join(', ')) }}">
+    </section>
+
+    <section>
+      <h2>WhatsApp (optional)</h2>
+      <label>WhatsApp Business API Token</label>
+      <input type="text" id="wa_token" placeholder="Meta Business API token" value="{{ config.get('whatsapp', {}).get('api_token', '') }}">
+      <label>Phone Number ID</label>
+      <input type="text" id="wa_phone_id" placeholder="Phone number ID" value="{{ config.get('whatsapp', {}).get('phone_id', '') }}">
+      <label>Allowed numbers (comma-separated)</label>
+      <input type="text" id="wa_numbers" placeholder="+1234567890" value="{{ (config.get('whatsapp', {}).get('allowed_numbers', []) | join(', ')) }}">
+    </section>
+
+    <section>
+      <h2>Printer</h2>
+      <p id="printer_status">Detecting…</p>
+      <label>Driver</label>
+      <select id="printer_driver">
+        <option value="auto">Auto</option>
+        <option value="tspl">TSPL (Xprinter XP-480B)</option>
+      </select>
+      <label>Label size (mm)</label>
+      <input type="number" id="label_w" step="0.1" value="{{ config.get('printer', {}).get('label_width_mm', 101.6) }}" placeholder="Width"> ×
+      <input type="number" id="label_h" step="0.1" value="{{ config.get('printer', {}).get('label_height_mm', 101.6) }}" placeholder="Height">
+    </section>
+
+    <button type="button" id="save_btn">Save &amp; Connect</button>
+    <p id="message"></p>
+  </div>
+  <script>
+    document.getElementById('scan_wifi').onclick = function() {
+      fetch('/api/scan_wifi').then(r => r.json()).then(function(d) {
+        var list = document.getElementById('wifi_list');
+        list.innerHTML = '';
+        (d.networks || []).forEach(function(n) {
+          var o = document.createElement('option');
+          o.value = n.ssid;
+          list.appendChild(o);
+        });
+        document.getElementById('wifi_ssid').setAttribute('list', 'wifi_list');
+      });
+    };
+    function status() {
+      fetch('/api/status').then(r => r.json()).then(function(d) {
+        var el = document.getElementById('printer_status');
+        if (d.printer && d.printer.detected && d.printer.detected.length) {
+          el.textContent = 'Detected: ' + d.printer.detected.map(function(x) { return x.name; }).join(', ');
+        } else if (d.printer && d.printer.error) {
+          el.textContent = 'Error: ' + d.printer.error;
+        } else {
+          el.textContent = 'No printer detected. Connect USB printer and refresh.';
+        }
+      }).catch(function() {
+        document.getElementById('printer_status').textContent = 'Status unavailable.';
+      });
+    }
+    status();
+    setInterval(status, 10000);
+    document.getElementById('save_btn').onclick = function() {
+      var payload = {
+        wifi: { ssid: document.getElementById('wifi_ssid').value, password: document.getElementById('wifi_password').value },
+        telegram: { token: document.getElementById('tg_token').value, allowed_ids: document.getElementById('tg_ids').value },
+        whatsapp: { api_token: document.getElementById('wa_token').value, phone_id: document.getElementById('wa_phone_id').value, allowed_numbers: document.getElementById('wa_numbers').value },
+        printer: { driver: document.getElementById('printer_driver').value, label_width_mm: parseFloat(document.getElementById('label_w').value) || 101.6, label_height_mm: parseFloat(document.getElementById('label_h').value) || 101.6 }
+      };
+      document.getElementById('message').textContent = 'Saving…';
+      fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          document.getElementById('message').textContent = d.ok ? 'Saved. Reboot or wait for WiFi connection.' : (d.message || 'Error');
+        })
+        .catch(function() {
+          document.getElementById('message').textContent = 'Request failed.';
+        });
+    };
+  </script>
+</body>
+</html>

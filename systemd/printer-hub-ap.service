@@ -1,0 +1,17 @@
+[Unit]
+Description=PrinterHub - Start AP mode (hostapd + dnsmasq)
+Before=printer-hub-web.service
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c '
+  systemctl stop NetworkManager || true
+  ip addr add 192.168.4.1/24 dev wlan0 || true
+  systemctl start dnsmasq
+  systemctl start hostapd
+'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

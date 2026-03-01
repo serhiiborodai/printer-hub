@@ -1,0 +1,19 @@
+[Unit]
+Description=PrinterHub - Config web UI (captive portal)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/printer-hub
+ExecStart=/opt/printer-hub/venv/bin/python -u -c "
+import sys
+sys.path.insert(0, '/opt/printer-hub')
+from web.app import main
+main()
+"
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

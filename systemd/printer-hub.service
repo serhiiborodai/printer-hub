@@ -1,0 +1,16 @@
+[Unit]
+Description=PrinterHub - Telegram bot and print queue
+After=network.target printer-hub-wifi.service
+Wants=printer-hub-wifi.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/printer-hub
+ExecStartPre=/bin/sleep 10
+ExecStart=/opt/printer-hub/venv/bin/python -u -m services.telegram_bot
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

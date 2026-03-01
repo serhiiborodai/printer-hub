@@ -1,0 +1,5 @@
+python-telegram-bot==21.7
+python-dotenv==1.0.1
+Pillow>=10.0
+Flask>=3.0
+pyusb>=1.2

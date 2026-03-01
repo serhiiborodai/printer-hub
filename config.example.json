@@ -1,0 +1,22 @@
+{
+  "wifi": {
+    "ssid": "",
+    "password": ""
+  },
+  "telegram": {
+    "token": "",
+    "allowed_ids": []
+  },
+  "whatsapp": {
+    "api_token": "",
+    "phone_id": "",
+    "allowed_numbers": []
+  },
+  "printer": {
+    "driver": "auto",
+    "label_width_mm": 101.6,
+    "label_height_mm": 101.6,
+    "vid": null,
+    "pid": null
+  }
+}

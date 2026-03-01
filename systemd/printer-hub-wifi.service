@@ -1,0 +1,13 @@
+[Unit]
+Description=PrinterHub - Apply WiFi from config or wifi.txt
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 5
+ExecStart=/opt/printer-hub/venv/bin/python -u /opt/printer-hub/wifi_apply.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=Printer Hub Telegram Bot
+After=network.target printer-hub-wifi.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/admin/printer-hub
+EnvironmentFile=/home/admin/printer-hub/.env
+ExecStartPre=/bin/sleep 10
+ExecStart=/home/admin/printer-hub/venv/bin/python -u bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
